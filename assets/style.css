@@ -13,7 +13,6 @@
   --gold:#e6b566;
   --ok:#3fcf8e;      --ok-bg:rgba(63,207,142,.13);   --ok-line:rgba(63,207,142,.42);
   --mixed:#f0b53f;   --mixed-bg:rgba(240,181,63,.13); --mixed-line:rgba(240,181,63,.42);
-  --wrong:#f0685c;   --wrong-bg:rgba(240,104,92,.13); --wrong-line:rgba(240,104,92,.45);
   --radius:14px;
   --font:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --font-display:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
@@ -132,7 +131,6 @@ mark{background:rgba(230,181,102,.24);color:#ffe9c4;border-radius:3px;padding:0 
 .chip .num{font-size:11px;color:var(--fg-3);font-variant-numeric:tabular-nums}
 .chip[aria-pressed="true"].v-ok{background:var(--ok-bg);border-color:var(--ok-line);color:#a9f3d3}
 .chip[aria-pressed="true"].v-mixed{background:var(--mixed-bg);border-color:var(--mixed-line);color:#ffd794}
-.chip[aria-pressed="true"].v-wrong{background:var(--wrong-bg);border-color:var(--wrong-line);color:#ffb4ac}
 .chip[aria-pressed="true"].v-all{background:rgba(230,181,102,.12);border-color:rgba(230,181,102,.45);color:#ffdca6}
 .chip .num{opacity:.9}
 
@@ -188,7 +186,6 @@ select:focus{outline:none;border-color:rgba(230,181,102,.6)}
 }
 .card[data-s="ok"]{border-inline-start-color:rgba(63,207,142,.55)}
 .card[data-s="mixed"]{border-inline-start-color:rgba(240,181,63,.55)}
-.card[data-s="wrong"]{border-inline-start-color:rgba(240,104,92,.6)}
 .card .top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
 .badge{
   font-size:11.5px;font-weight:700;line-height:1;padding:5px 9px;
@@ -196,10 +193,14 @@ select:focus{outline:none;border-color:rgba(230,181,102,.6)}
 }
 .badge.ok{color:#a9f3d3;background:var(--ok-bg);border-color:var(--ok-line)}
 .badge.mixed{color:#ffd794;background:var(--mixed-bg);border-color:var(--mixed-line)}
-.badge.wrong{color:#ffb4ac;background:var(--wrong-bg);border-color:var(--wrong-line)}
 .card .ch{
   margin-inline-start:auto;font-size:11.5px;color:var(--fg-3);
-  max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  max-width:58%;display:inline-flex;align-items:center;gap:6px;min-width:0;
+}
+.card .ch-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ch .av{
+  width:18px;height:18px;border-radius:50%;object-fit:cover;flex:0 0 auto;
+  background:var(--surface-2);border:1px solid var(--line-soft);
 }
 .card .t{margin:0;font-size:14.5px;line-height:1.95;font-weight:600;color:var(--fg)}
 .card .r{
@@ -271,7 +272,17 @@ select:focus{outline:none;border-color:rgba(230,181,102,.6)}
 .vcard h3{margin:0;font-size:14.5px;line-height:1.65;font-weight:600}
 .vcard h3 a{color:var(--fg);text-decoration:none}
 .vcard h3 a:hover{color:var(--gold)}
-.vcard .ch{font-size:12px;color:var(--fg-3)}
+.vcard .thumb{
+  display:block;position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;
+  background:var(--surface-2);border:1px solid var(--line-soft);margin-bottom:4px;
+}
+.vcard .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.vcard .thumb::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 58%,rgba(0,0,0,.34));
+}
+.vcard .ch{font-size:12px;color:var(--fg-3);display:inline-flex;align-items:center;gap:6px;min-width:0}
+.vcard .ch .ch-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .vcard .meta{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   margin-top:auto;padding-top:9px;font-size:12px;color:var(--fg-2);
@@ -290,6 +301,10 @@ select:focus{outline:none;border-color:rgba(230,181,102,.6)}
 .ccard summary::after{content:"▾";font-size:9px;color:var(--gold);flex:0 0 auto}
 .ccard details[open] summary::after{content:"▴"}
 .ccard details[open] summary{border-bottom:1px solid var(--line-soft)}
+.ccard .logo{
+  width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto;
+  background:var(--surface-2);border:1px solid var(--line-soft);
+}
 .ccard h3{margin:0;font-size:14.5px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .ccard .cnt{font-size:11.5px;color:var(--fg-3);margin-inline-start:auto;white-space:nowrap}
 .ccard ul{list-style:none;margin:0;padding:9px 14px 12px;display:flex;flex-direction:column;gap:6px}

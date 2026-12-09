@@ -9,9 +9,18 @@
     return;
   }
 
-  var VERDICT = D.verdicts;                       // {ok:'صح', mixed:'فيه خلاف', wrong:'غلط'}
+  var VERDICT = D.verdicts;                       // {ok:'صح', mixed:'فيه خلاف'}
   var videoById = {};
   D.videos.forEach(function (v) { videoById[v.id] = v; });
+  var channelByName = {};
+  D.channels.forEach(function (c) { channelByName[c.name] = c; });
+
+  /* لوجو القناة كصورة صغيرة جنب اسمها */
+  function avHtml(name) {
+    var c = channelByName[name];
+    if (!c || !c.logo) return '';
+    return '<img class="av" src="' + esc(c.logo) + '" alt="" width="18" height="18" loading="lazy" decoding="async">';
+  }
 
   /* الأرقام اللي في العناوين بتتحدّث من البيانات نفسها */
   (function fillCounts() {
@@ -103,7 +112,7 @@
   /* ---------------- الحالة والرابط ---------------- */
 
   function readState() {
-    var st = { q: '', s: ['ok', 'mixed', 'wrong'], v: null, c: null };
+    var st = { q: '', s: ['ok', 'mixed'], v: null, c: null };
     var qs = location.search.replace(/^\?/, '');
     if (!qs) return st;
     qs.split('&').forEach(function (pair) {
@@ -124,7 +133,7 @@
   function writeState(st) {
     var parts = [];
     if (st.q) parts.push('q=' + encodeURIComponent(st.q));
-    if (st.s.length !== 3) parts.push('s=' + st.s.join(','));
+    if (st.s.length !== 2) parts.push('s=' + st.s.join(','));
     if (st.v) parts.push('v=' + encodeURIComponent(st.v));
     if (st.c) parts.push('c=' + encodeURIComponent(st.c));
     var url = location.pathname.split('/').pop() + (parts.length ? '?' + parts.join('&') : '');
@@ -146,12 +155,12 @@
     var clearBtn = document.getElementById('clear');
 
     /* عدّادات الأحكام */
-    var counts = { ok: 0, mixed: 0, wrong: 0 };
+    var counts = { ok: 0, mixed: 0 };
     D.points.forEach(function (p) { counts[p.s]++; });
 
     /* شرائح الفلترة */
     var chipHtml = '';
-    ['ok', 'mixed', 'wrong'].forEach(function (k) {
+    ['ok', 'mixed'].forEach(function (k) {
       chipHtml += '<button class="chip v-' + k + '" type="button" data-v="' + k +
         '" aria-pressed="true">' + VERDICT[k] + '<span class="num">' + counts[k] + '</span></button>';
     });
@@ -185,7 +194,8 @@
       var v = videoById[p.v];
       return '<article class="card" data-s="' + p.s + '">' +
         '<div class="top"><span class="badge ' + p.s + '">' + VERDICT[p.s] + '</span>' +
-        '<span class="ch" title="' + esc(v.channel) + '">' + esc(v.channel) + '</span></div>' +
+        '<span class="ch" title="' + esc(v.channel) + '">' + avHtml(v.channel) +
+        '<span class="ch-n">' + esc(v.channel) + '</span></span></div>' +
         '<p class="t">' + highlight(p.t, ts) + '</p>' +
         (p.r ? '<p class="r">' + highlight(p.r, ts) + '</p>' : '') +
         '<div class="foot"><a class="vlink" href="' + esc(v.url) + '" target="_blank" rel="noopener" dir="ltr">' +
@@ -221,7 +231,7 @@
         : '<b>' + filtered.length + '</b> من ' + total + ' نقطة';
       emptyEl.hidden = filtered.length !== 0;
       moreBtn.style.display = (filtered.length - shown) > 0 ? 'block' : 'none';
-      clearBtn.hidden = !(st.q || st.v || st.c || st.s.length !== 3);
+      clearBtn.hidden = !(st.q || st.v || st.c || st.s.length !== 2);
       renderActive();
     }
 
@@ -244,7 +254,7 @@
     function syncChips() {
       Array.prototype.forEach.call(chipsBox.querySelectorAll('.chip'), function (b) {
         if (b.dataset.all) {
-          b.setAttribute('aria-pressed', st.s.length === 3 ? 'true' : 'false');
+          b.setAttribute('aria-pressed', st.s.length === 2 ? 'true' : 'false');
           return;
         }
         b.setAttribute('aria-pressed', st.s.indexOf(b.dataset.v) !== -1 ? 'true' : 'false');
@@ -269,12 +279,12 @@
       var b = e.target.closest('.chip');
       if (!b) return;
       if (b.dataset.all) {
-        st.s = ['ok', 'mixed', 'wrong'];
+        st.s = ['ok', 'mixed'];
       } else {
         var k = b.dataset.v, i = st.s.indexOf(k);
         if (i === -1) st.s.push(k);
         else if (st.s.length > 1) st.s.splice(i, 1);
-        else st.s = ['ok', 'mixed', 'wrong'];   // لا تسمح بتصفير كل الأحكام
+        else st.s = ['ok', 'mixed'];   // لا تسمح بتصفير كل الأحكام
       }
       syncChips(); writeState(st); render(true);
     });
@@ -293,7 +303,7 @@
     });
 
     clearBtn.addEventListener('click', function () {
-      st.q = ''; st.v = null; st.c = null; st.s = ['ok', 'mixed', 'wrong'];
+      st.q = ''; st.v = null; st.c = null; st.s = ['ok', 'mixed'];
       qIn.value = '';
       syncChips(); writeState(st); render(true);
       qIn.focus();
@@ -377,9 +387,11 @@
 
     function rowHtml(v) {
       return '<article class="vcard" data-name="' + esc(norm(v.title + ' ' + v.channel)) + '">' +
+        '<a class="thumb" href="' + esc(v.url) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' +
+        '<img src="' + esc(v.img) + '" alt="" width="640" height="360" loading="lazy" decoding="async"></a>' +
         '<span class="idx">#' + (v.n < 10 ? '0' + v.n : v.n) + '</span>' +
         '<h3><a href="index.html?v=' + encodeURIComponent(v.id) + '">' + esc(v.title) + '</a></h3>' +
-        '<span class="ch">' + esc(v.channel) + '</span>' +
+        '<span class="ch">' + avHtml(v.channel) + '<span class="ch-n">' + esc(v.channel) + '</span></span>' +
         '<div class="meta"><span class="pts">' + v.count + ' نقطة</span>' +
         '<a class="yt" href="' + esc(v.url) + '" target="_blank" rel="noopener">يوتيوب ↗</a></div>' +
         '</article>';
@@ -416,7 +428,8 @@
           '<span class="no">#' + (v.n < 10 ? '0' + v.n : v.n) + '</span> ' + esc(v.title) + '</a></li>';
       }).join('');
       return '<article class="ccard"><details>' +
-        '<summary><h3>' + esc(c.name) + '</h3>' +
+        '<summary>' + (c.logo ? '<img class="logo" src="' + esc(c.logo) + '" alt="" width="40" height="40" loading="lazy" decoding="async">' : '') +
+        '<h3>' + esc(c.name) + '</h3>' +
         '<span class="cnt">' + c.videos.length + ' فيديو · ' + c.count + ' نقطة</span></summary>' +
         '<ul>' + vids + '</ul></details></article>';
     }).join('');
